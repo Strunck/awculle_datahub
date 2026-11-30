@@ -111,7 +111,7 @@ func (gs *GlobalState) ToSaisonReportJson(startDate string, endDate string) []by
 				queryStr = fmt.Sprintf("query?query=%s{short='%s',ort='%s'}&time=%d", ar[0], ar[1], ort, endTime.Unix())
 			}
 
-			res, err := gs.QueryMetrics(queryStr)
+			res, err := QueryMetrics(gs.Cfg.Metrics.Tsdb_Url, queryStr)
 			if err != nil || len(res) == 0 {
 				log.Printf("Error in SaisonReport querying metrics: %v, query: %s", err, queryStr)
 				log.Printf("SaisonReport Query result for ort %s: %v", ort, res)

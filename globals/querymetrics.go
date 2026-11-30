@@ -10,11 +10,11 @@ import (
 )
 
 // function to query metrics from victoria-metrics
-
-func (gs *GlobalState) QueryMetrics(query string) (result []map[string]any, err error) {
+// gs.Cfg.Metrics.Tsdb_Url
+func QueryMetrics(tsdbBaseUrl, query string) (result []map[string]any, err error) {
 
 	// build the URL for the query
-	url := fmt.Sprintf("%s/api/v1/%s", gs.Cfg.Metrics.Tsdb_Url, query)
+	url := fmt.Sprintf("%s/api/v1/%s", tsdbBaseUrl, query)
 	log.Printf("\n---------------------------------------------------------------------------------------\n📃 DEBUG Query URL: %s\n", url)
 
 	// make the HTTP GET request
@@ -85,38 +85,4 @@ func convertToStep(startDateUnix int64, endDateUnix int64) string {
 	duration := time.Duration(endDateUnix-startDateUnix) * time.Second
 	days := int(duration.Hours() / 24)
 	return fmt.Sprintf("&step=%dd", days)
-}
-
-// Aussentemperatur
-// ProcessQueryResultsByRollup takes query results and returns a map keyed by rollup type
-// with values being arrays of value strings from values[*][1]
-func ProcessQueryResultsByRollup(queryResults []map[string]any) (map[string][]string, error) {
-	result := make(map[string][]string)
-
-	for _, item := range queryResults {
-		metric, ok := item["metric"].(map[string]any)
-		if !ok {
-			continue
-		}
-
-		rollup, ok := metric["rollup"].(string)
-		if !ok {
-			continue
-		}
-
-		values, ok := item["values"].([]any)
-		if !ok {
-			continue
-		}
-
-		for _, v := range values {
-			if pair, ok := v.([]any); ok && len(pair) >= 2 {
-				if valueStr, ok := pair[1].(string); ok {
-					result[rollup] = append(result[rollup], formatFlint1(valueStr))
-				}
-			}
-		}
-	}
-
-	return result, nil
 }

@@ -16,7 +16,8 @@ if systemctl --user is-active --quiet container-middleware.service; then
 fi
 
 VERSION=$1-dev
-echo "dev Container für middleware $VERSION starten...."
+SWAIR_VER=$2
+echo "dev Container air:$SWAIR_VER für middleware $VERSION starten...."
 
 podman run -it --replace \
     --name middelware-dev \
@@ -28,8 +29,13 @@ podman run -it --replace \
     --env-file="kodata/.env_AAD" \
     -v "/opt/uv4/shared:/shared:z" \
     -v $(pwd):/go/src/github.com/strunck/uv4-middleware:Z \
-    localhost/swair:v1.63.4 -c air-in-pod.toml
+    docker://docker.io/cosmtrek/air:$SWAIR_VER -c air-in-pod.toml
+    # docker://docker.io/cosmtrek/air:$SWAIR_VER
+    #--entrypoint='["/bin/sh"]' \
     
-    # cosmtrek/air -c air-in-pod.toml
+    
 
+# localhost/swair:$SWAIR_VER         
+#-c air-in-pod.toml    
+# cosmtrek/air -c air-in-pod.toml
 #--build.cmd "go build main.go" --build.delay "100"

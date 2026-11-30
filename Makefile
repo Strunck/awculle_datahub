@@ -1,4 +1,4 @@
-VERSION := 0.0.34
+VERSION := 0.0.35
 FNAME := uv4-middleware
 KO_DOCKER_REPO := strunck
 REGISTRY_NAME ?= local-registry
@@ -7,6 +7,7 @@ REGISTRY_PORT ?= 5000
 LOCAL_REGISTRY ?= localhost:${REGISTRY_PORT}
 LOCAL_IMAGE := ${LOCAL_REGISTRY}/${FNAME}
 DOCKER_REGISTRY := docker.io/${KO_DOCKER_REPO}/${FNAME}
+SWAIR_VERSION := v1.67.4
 
 templ:
 	templ generate
@@ -17,7 +18,11 @@ run:
 	main.go
 
 dev: 
-	@zsh ./devContainer.sh $(VERSION)
+	@zsh ./devContainer.sh $(VERSION) $(SWAIR_VERSION)
+
+build-dev-image:
+	podman build -f Dockerfile --build-arg SWAIR_VERSION=${SWAIR_VERSION} -t localhost/swair:${SWAIR_VERSION} .
+
 
 debug-nats:
 	podman run --pod uv4pod --rm -it natsio/nats-box:latest /bin/sh

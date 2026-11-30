@@ -12,6 +12,7 @@ func reportSubRouter(gs *globals.GlobalState) func(r chi.Router) {
 		r.Get("/", PathReportDaily(gs))
 		r.Get("/ort", PathReportOrt(gs))
 		r.Get("/saison", PathReportSaison(gs))
+		r.Get("/aussentemp", gs.PathReportAussentemp())
 	}
 }
 
@@ -55,7 +56,7 @@ func PathReportOrt(gs *globals.GlobalState) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Get the "ort" URL parameter
 		ort := r.URL.Query().Get("ort")
-		query := r.URL.Query().Get("query")
+		query := r.URL.Query().Get("query") //type of report and endDate Calculation
 		startDate := r.URL.Query().Get("start")
 
 		w.Header().Set("Content-Type", "application/json")

@@ -4,8 +4,58 @@ GET https://eoa-pi5.uv4.sw/vm/api/v1/query_range
     &end=2026-11-17T19:30:00%2B01:00
     &step=1d
 ###
+GET https://eoa-pi5.uv4.sw/vm/api/v1/query
+    ?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+    &time=2026-11-03T19:30:00%2B01:00
+    &step=1d
+###
 GET https://localhost/vm/api/v1/query_range
     ?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
     &start=2026-11-03T19:30:00%2B01:00
     &end=2026-11-17T19:30:00%2B01:00
     &step=1d
+###
+GET https://localhost/middleware/report/aussentemp
+###
+GET https://localhost/vm/api/v1/query
+    ?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+    &step=1d
+    &time=2026-11-03T19:30:00%2B01:00
+###
+GET http://localhost/vm/api/v1/query
+    ?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+    &step=1d
+    &time=1795388400
+###
+GET https://localhost/middleware/report/aussentemp?start=2024-11-01&end=2024-11-03
+###
+https://localhost/vm/api/v1/query_range
+?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+&step=1d
+&start= 
+&end=1795561199
+###
+http://localhost/vm/api/v1/query_range
+?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+&step=1d
+&start=1793573999
+&end=1793746799
+###
+https://localhost/vm/api/v1/query_range
+?query=rollup(uvs_prozess_celsius{short='AussenTemp'})
+&step=1d
+&start=1794437999
+&end=1795647599
+###
+
+
+HTTP/1.1 400  - Bad Request
+alt-svc: h3=":443"; ma=2592000
+content-length: 53
+content-type: text/plain; charset=utf-8
+date: Thu, 26 Nov 2026 16:50:26 GMT
+vary: Accept-Encoding
+via: 1.1 Caddy
+x-content-type-options: nosniff
+x-server-hostname: uv4pod
+connection: close

@@ -33,21 +33,23 @@
 - Historical Tagesreport
 - Fix race condition
 
-# Release v0.0.34 (TODO)
+# Release v0.0.34
 - Ort-Reporte: 
     - O2/CO2 have 2 digits fixed
     - "Takte" no digits
-- Aussentemperatur for wochenreport, zweiwochenreport
-- zweiwochendiagramm
 - Tagesreport: 
     - Tauwasser-Zuwachs 1-digit /10
 - Fix race conditions in DailyReportGaterer and RecieveOpcUaMessage -> storeAndPublish
+- Saisonreport: Datum als dd.mm.yyyyy
 
-TODO:
-Wochenreport:
+# Release v0.0.35
+- Wochenreport:
+    - Aussentemperatur
     - Sorte
     - Einlagerumgsmenge
     - Einlagerungsdatum
-Saisonreport
-    - Datum als dd.mm.yyyyy
-Möglichkeit für Kundenlogo
+- Zweiwochendiagramm
+
+TODO
+- Möglichkeit für Kundenlogo-Upload
+    - autoformat

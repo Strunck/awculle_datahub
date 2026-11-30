@@ -9,10 +9,6 @@ import (
 
 func (v *VariantToMessage) ToString(msg ua.MonitoredItemNotification) (s string, err error) {
 
-	// if v.IsArray {
-	// 	return "", fmt.Errorf("ToString: arrays not supported")
-	// }
-
 	switch v.Type {
 	case "BOOL":
 		if msg.Value.Value.(bool) {

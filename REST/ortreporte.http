@@ -1,17 +1,18 @@
 GET https://localhost/middleware/report/ort
     &query=wochenreport
     ?ort=1
-    &start=2024-06-30
+    &start=2026-11-05
+
+HTTP/1.1 404  - Not Found
+alt-svc: h3=":443"; ma=2592000
+content-length: 19
+content-type: text/plain; charset=utf-8
+date: Thu, 26 Nov 2026 17:04:26 GMT
+via: 1.1 Caddy
+x-content-type-options: nosniff
+connection: close
 ###
 https://eoj-pi5.uv4.sw/middleware/report/ort
 ?query=wochenreport
 &start=2026-11-01
 &ort=10
-
-HTTP/1.1 200  - OK
-alt-svc: h3=":443"; ma=2592000
-content-type: application/json
-date: Thu, 19 Nov 2026 08:00:08 GMT
-via: 1.1 Caddy
-connection: close
-transfer-encoding: chunked

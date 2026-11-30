@@ -6,41 +6,18 @@ import (
 	"log"
 	"reflect"
 	"strconv"
+	"strings"
 	"time"
 )
 
 type DailyReportData struct {
 	Reportdatum string                 `json:"Reportdatum"`
-	AussenTemp  string                 `json:"Aussen"`
+	AussenTemp  RollupString           `json:"Aussen"`
 	Data        []DailyReportExtension `json:"data"`
 }
 type DailyReportResponse struct {
 	ReportGeneral
 	DailyReportData
-}
-
-type ReportCsvLine struct {
-	Datum   string `csv:"Datum"`
-	RTavg   string `csv:"RTavg"`
-	KTavg   string `csv:"KTavg"`
-	Kzeit   string `csv:"Kzeit"`
-	Ktakt   string `csv:"Ktakt"`
-	ZT      string `csv:"ZT"`
-	TW      string `csv:"TW"`
-	CO2takt string `csv:"CO2takt"`
-	O2takt  string `csv:"O2takt"`
-	RTsoll  string `csv:"RTsoll"`
-	RTmax   string `csv:"RTmax"`
-	RTmin   string `csv:"RTmin"`
-	KTmax   string `csv:"KTmax"`
-	KTmin   string `csv:"KTmin"`
-	O2max   string `csv:"O2max"`
-	O2min   string `csv:"O2min"`
-	CO2max  string `csv:"CO2max"`
-	CO2min  string `csv:"CO2min"`
-	LM      string `csv:"LM"`
-	Frost   string `csv:"Frost"`
-	Lzeit   string `csv:"Lzeit"`
 }
 
 // DailyReportExtension holds data needed for the daily report
@@ -193,6 +170,7 @@ func (gs *GlobalState) DailyReportGatherer() (err error) {
 
 func (gs *GlobalState) ToDailyReportJson(startDate string) []byte {
 	var d DailyReportResponse
+	var err error
 
 	gs.Report.mu.Lock()
 	defer gs.Report.mu.Unlock()
@@ -211,6 +189,16 @@ func (gs *GlobalState) ToDailyReportJson(startDate string) []byte {
 			d.Data[val.Index] = val
 		}
 		d.Reportdatum = gs.Stats.Reportdatum
+		// reformat Reportdatum from DD.MM.YYYY to YYYY-MM-DD
+		parts := strings.Split(d.Reportdatum, ".")
+		if len(parts) == 3 {
+			startDate = fmt.Sprintf("%s-%s-%s", parts[2], parts[1], parts[0])
+		}
+	}
+
+	d.AussenTemp, err = queryAussentemp(gs.Cfg.Metrics.Tsdb_Url, startDate)
+	if err != nil {
+		log.Println("Error Tagesreport querying AussenTemp: ", err)
 	}
 
 	json, _ := json.MarshalIndent(d, "", "  ")
@@ -269,7 +257,7 @@ func (gs *GlobalState) getDailyReportDataFromDB(data []DailyReportExtension, sta
 			continue
 		}
 		query := fmt.Sprintf("query?query=%s(%s{short=\"%s\",%s})&step=1d&time=%d", field.Tag.Get("method"), field.Tag.Get("metric"), field.Tag.Get("short"), ortPart, timeUnix.Unix())
-		res, err := gs.QueryMetrics(query)
+		res, err := QueryMetrics(gs.Cfg.Metrics.Tsdb_Url, query)
 		if err != nil {
 			fmt.Printf("Error querying metrics for '%s': %s\n%s\n", field.Name, query, err)
 			continue

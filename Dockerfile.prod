@@ -13,7 +13,7 @@ ARG VERSION=production
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=$(go env GOARCH) \
     go build -trimpath -ldflags="-s -w -X main.Version=${VERSION}" -o /out/datahub ./main.go
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 
 WORKDIR /app
 
